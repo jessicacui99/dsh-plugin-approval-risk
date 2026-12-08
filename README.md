@@ -1,125 +1,90 @@
-# 审批风险说明（Approval Risk Notes）
+# dsh-plugin-approval-risk
 
-> 给 DSH 的权限审批弹窗加一段模型写的大白话解释：这条命令到底要做什么、会不会删东西、会不会联网、最坏结果是什么、能不能撤销。
->
-> A DSH plugin that turns permission prompts into plain-language risk notes written by the model your session already uses.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.5%2B-4c6ef5)](https://github.com/deepseek-ai/deepseek-harness)
 
----
+**English** | [中文](README.zh.md)
 
-## 它解决什么问题
+DSH asks you to approve a permission prompt; this plugin answers "but what does it *do*?" — one sentence of conclusion plus 2–4 concrete effects, written by the model your session is already using.
 
-DSH 在执行敏感操作前会弹一张审批卡片，比如：
+- **Plain-language explanation**: the pending call, its arguments and the approval reason go to the session's current `provider` / `model`; the card shows what the command touches, what it can break, and whether that is reversible.
+- **Risk level at a glance**: `high` / `medium` / `low` badge, plus the exact sandbox scope this call is requesting (`danger-full-access`, `workspace-write`, `read-only`).
+- **No blank states**: a local rule summary renders immediately while the model answers, and stays as the fallback when the model times out, errors or is not configured.
+- **Multi-line commands**: loops, pipes and heredocs are read in context — the thing keyword rules cannot do.
+- **No credentials of its own**: the plugin only names a route; API keys stay in your DSH installation.
 
-> 允许本次操作使用 `danger-full-access` 权限：需要在工作区外写入构建产物
+![The approval card with a command, a risk badge and bullet points](docs/preview.svg)
 
-卡片里只有一行理由和一条命令。对不熟悉命令行的人来说，真正的信息缺口是：
+## 1. Install
 
-- 这行命令**实际会做什么**？
-- 会不会删掉我的文件、会不会上传东西、会不会改系统设置？
-- 我要按「允许」还是「拒绝」？
-
-这个插件把命令、参数和审批理由交给**你当前会话正在用的模型**，让它用人话回答上面三个问题，直接显示在卡片里，并给出「高 / 中 / 低」的风险标记。不确定的结果会明确说「不确定」，不会假装安全。
-
-## 使用场景
-
-**1. 不懂技术的人也能独立做决定**
-第一次看到 `sudo`、`rm -rf`、`curl ... | sh`、`launchctl` 这类命令时，不需要懂 shell 语法，看结论和要点就能判断该不该放行。
-
-**2. 长命令、多行脚本也能读懂**
-规则匹配只能认出「关键词」，多行脚本、循环、管道、heredoc 往往整段看不懂。模型读上下文，能说清「这一步在遍历什么、删的是哪一类文件」。
-
-**3. 省掉复制粘贴去问 AI 的来回**
-以前的做法是：复制命令 → 切到对话窗口 → 粘贴 → 问「这是什么意思」→ 再切回来点按钮。现在点开审批弹窗，解释已经在卡片里了。
-
-**4. 给家人、朋友、同事用同一台机器时把关**
-他们把 DSH 当工具用，但不知道 `danger-full-access` 意味着什么。卡片上的一句话结论比一篇文档更有效。
-
-**5. 自己审 AI 提议的破坏性操作**
-即使你懂技术，连续几十次审批也会疲劳。风险要点相当于给每次弹窗配一位不厌其烦的复核者。
-
-## 卡片长什么样
-
-```
-┌ 等待审批 ─────────────────────────────────────────────┐
-│ 允许本次操作使用 danger-full-access 权限：需要清理构建产物 │
-│                                                        │
-│   $ rm -rf ./dist && pnpm build                        │
-│   ─────────────────────────────────────────────        │
-│   [高] 会清空构建目录并重新生成                          │
-│   · 递归删除 ./dist，删除后不可恢复                      │
-│   · 随后的构建会写入 node_modules 与 dist                │
-│   · 本次申请完全访问权限：可读写这台电脑任意文件           │
-│   由 deepseek-v4.1 分析生成；模型判断不一定完整           │
-│                            [ 拒绝 ]  [ 允许一次 ]        │
-└────────────────────────────────────────────────────────┘
+```sh
+dsh plugin --profile desktop add github:jessicacui99/dsh-plugin-approval-risk
 ```
 
-无模型可用时（离线、接口失败、未配置模型），卡片会退回到本地规则判断（`rm -rf`、`sudo`、`curl | sh`、磁盘写入、密钥读取、系统设置、权限修改等类别），并明确标注「模型解释暂时不可用」。
+Replace `desktop` with your profile name (`web` for a Web deployment). To install from a local checkout instead: **Settings → Plugins → Add plugin**, then pick the directory.
 
-## 安装
+Then **reload the page once** (the client half loads at page boot). No app restart is needed.
 
-方式一：在 DSH 的 **设置 → 插件** 里选择 **添加插件**，指向本目录。
+Upgrading is remove-then-add, because the package is a local link:
 
-方式二：命令行
-
-```bash
-dsh plugin add github:jessicacui99/dsh-plugin-approval-risk
+```sh
+dsh plugin --profile desktop remove @local/approval-risk
+dsh plugin --profile desktop add github:jessicacui99/dsh-plugin-approval-risk
 ```
 
-安装后刷新一次页面（客户端界面部分需要重新加载）。依赖：DSH `0.2.2-rc.5` 及以上版本；需要已配置模型与 `commands` 服务。
+Uninstalling removes the bundle only; the plugin keeps no settings, files or keys.
 
-## 工作原理
+## 2. Usage
 
-```
-审批弹窗渲染（客户端）
-   └─ 读当前会话的工具调用参数（useChat）
-   └─ 调宿主的会话命令 /approval-explain <call-id> <locale>
-          └─ 宿主从会话日志取这次 tool/call 与 approval/asked
-          └─ 用当前会话的 provider/model 发一次小请求（temperature 0）
-          └─ 返回「风险：高 — 结论 / · 要点 / — 模型名」
-   └─ 解析后渲染：标记 + 结论 + 要点 + 权限范围 + 兜底提示
-```
+Just do something that needs approval. Any tool that asks for a wider sandbox, or any composition using the `ask` approval policy, gets the note automatically.
 
-- 每张卡片最多一次请求，同一 call id 复用结果。
-- 请求有 45 秒超时；失败、超时、空输出都降级到本地规则。
-- 说明文字写在会话日志的 `command/done`（log-only，不进入模型上下文）。
+A quick way to see it: tell DSH *"write a file outside this workspace"* and let it request `danger-full-access`. The card then shows:
 
-## 隐私与边界
+- the command that is about to run,
+- a badge and one-line conclusion,
+- 2–4 bullet points,
+- the scope this call is asking for,
+- a footer naming the model that wrote it (`— <model id>`).
 
-- **会被发送的内容**：被审批的工具调用名称与参数（超过 200 字的正文类字段截断、整体上限约 4000 字）、审批理由、会话工作目录。
-- **不会被发送的内容**：会话历史、其他工具结果、文件正文全文。
-- 请求走你自己配置的模型服务商，与 DSH 主对话使用同一路由；不经过第三方中转。
-- 关闭插件即可完全恢复原生审批卡片，不残留任何设置。
+Nothing to enable per session, no command to remember. When the model is unavailable the footer says so and the bullet points come from the built-in rules instead.
 
-## 已知限制
+## 3. How it works
 
-- 只作用于**工具审批卡片**；模型自己生成的普通回复不在覆盖范围内。
-- 模型可能判断错误或遗漏，卡片上的结论是辅助信息，不是保证。
-- 会话命令 `/approval-explain` 会出现在 `/` 菜单里（给卡片调用的内部命令）。
-- 每张审批卡片会额外消耗一次小请求的 token。
+| Seam | Behaviour |
+|---|---|
+| Client slot `conversation.approval.detail` | Replaces the default command renderer for the approval card; renders command + note |
+| Host command `/approval-explain <call-id> <locale>` | Internal command the card calls once per pending call |
+| Session log (`tool/call`, `approval/asked`) | The host reads that exact call and its approval reason — the card never has to ship arguments over the wire |
+| `session.requestHeader()` → `ctx.llm.stream()` | One small request (`temperature: 0`, `maxTokens: 600`) on the session's own model route |
+| Log-only `command/run` / `command/done` records | Where the explanation text is stored; it never enters the model transcript |
+| `ctx.locale` | Bilingual dictionaries, `zh` + `en`; the request asks the model to answer in the active UI language |
 
-## 卸载
+Data flow, in one line: approval card → `/approval-explain` → session log lookup → one model call → parsed note.
 
-```bash
-dsh plugin remove @local/approval-risk
-```
+## 4. Configuration
 
-或在 **设置 → 插件** 里停用。
+No configuration keys today — install and it runs. These values are compiled in:
 
-## 开发
+| Setting | Value | Effect |
+|---|---|---|
+| Request timeout | 45 s | A slow provider gives up and the card falls back to local rules |
+| `maxTokens` | 600 | Caps the explanation length, and the cost of one prompt |
+| Argument payload cap | 4 000 chars | Bulk fields (`content`, `old_string`, …) are truncated before they leave the machine |
+| Rendered points | 4 max | Longer model output is cut to the first four bullets |
+| Requests per card | 1 | The answer is cached per tool-call id, so remounting does not re-ask |
 
-```
-dsh-approval-risk/
-├── index.js          # 宿主：注册 /approval-explain 命令、读会话日志、调模型
-├── client.js         # 客户端：接管审批卡片详情区、渲染解释、本地规则兜底
-├── cordis.patch.yml  # 插件行注册
-├── locale/{en,zh}.json
-├── icon.svg
-└── docs/             # 插件详情页配图
-```
+## 5. Verification and limits
 
-改完文件后：客户端半边支持热加载；宿主半边需要停用再启用插件（或重启应用）才会重新加载。
+**Installed correctly if** the next approval card shows a badge plus bullet points, and its footer names a model. If the footer says the model explanation is unavailable, the host command did not answer — check that the profile has a model configured, then reload the page.
 
-## License
+| Limit | Detail |
+|---|---|
+| Approval cards only | Ordinary assistant messages and other UI are untouched |
+| Model judgment | Can be wrong or incomplete; the note is help, not a guarantee |
+| Menu entry | `/approval-explain` appears in the `/` menu; it is the internal transport for the card |
+| Cost | One small request per approval prompt, billed to your own provider |
+| Sent off-machine | Tool name, its arguments (truncated), the approval reason, the session working directory |
 
-MIT
+## 6. License
+
+MIT — see [LICENSE](LICENSE).
