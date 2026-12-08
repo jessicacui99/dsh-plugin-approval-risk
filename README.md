@@ -13,7 +13,12 @@ DSH asks you to approve a permission prompt; this plugin answers "but what does 
 - **Multi-line commands**: loops, pipes and heredocs are read in context — the thing keyword rules cannot do.
 - **No credentials of its own**: the plugin only names a route; API keys stay in your DSH installation.
 
-![The approval card with a command, a risk badge and bullet points](docs/preview.svg)
+Shown in thinking process 
+<img width="2580" height="1660" alt="image" src="https://github.com/user-attachments/assets/95210740-e301-4115-90af-08aaf64950b9" />
+
+Shown in card 
+<img width="2854" height="1834" alt="image" src="https://github.com/user-attachments/assets/bdaed0ce-6ad6-4b57-8981-b73652facb46" />
+
 
 ## 1. Install
 
