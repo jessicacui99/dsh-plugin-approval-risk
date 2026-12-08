@@ -13,7 +13,10 @@ DSH 让你批准一个权限弹窗时，这个插件回答「它到底要干什�
 - **多行命令也读得懂**：循环、管道、heredoc 会被当成一段脚本理解，这是关键词规则做不到的。
 - **自己不带任何凭证**：插件只传路由名，密钥留在你自己的 DSH 安装里。
 
-![审批卡片：命令下方是风险徽标和要点](docs/preview.svg)
+<img width="1532" height="908" alt="2425a76576612dd0e51e49f015f4b574" src="https://github.com/user-attachments/assets/46318f44-f801-4fb2-aca0-c0f9fb7f0c8b" />
+
+<img width="2276" height="830" alt="c19eb52ac9cefdb127faaa8bdb0ec7f4" src="https://github.com/user-attachments/assets/7bcbab0f-c9d2-4c15-9157-8af310c4cfbd" />
+
 
 ## 1. 安装
 
