@@ -1,6 +1,6 @@
 {
-  "name": "@local/approval-risk",
-  "version": "2.0.0",
+  "name": "dsh-plugin-approval-risk",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Explains, with the session model, what a command inside a DSH approval prompt will actually do and what it can affect.",

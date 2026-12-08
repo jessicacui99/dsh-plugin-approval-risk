@@ -1,3 +1,3 @@
 - insert:
     - id: approval-risk
-      name: '@local/approval-risk'
+      name: 'dsh-plugin-approval-risk'

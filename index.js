@@ -1,5 +1,5 @@
 /**
- * Host half of @local/approval-risk.
+ * Host half of dsh-plugin-approval-risk.
  *
  * The approval card (Client half) needs one thing the page cannot do itself:
  * ask a model what a pending command will actually do. This half registers the

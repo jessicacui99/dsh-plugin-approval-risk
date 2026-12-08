@@ -1,5 +1,5 @@
 /**
- * Client half of @local/approval-risk.
+ * Client half of dsh-plugin-approval-risk.
  *
  * DSH renders an approval card whenever an operation needs permission. The card
  * shows the command, but not what the command actually does. This module takes
@@ -13,7 +13,7 @@
  * the same moment as the card.
  */
 window.__ModuleLoader__.load({
-  id: '@local/approval-risk',
+  id: 'dsh-plugin-approval-risk',
   factory(require) {
     const React = require('react');
     const h = React.createElement;

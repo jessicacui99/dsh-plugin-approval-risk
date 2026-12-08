@@ -28,7 +28,7 @@ dsh plugin --profile desktop add github:jessicacui99/dsh-plugin-approval-risk
 升级等于「先移除再安装」，因为这个包是本地链接：
 
 ```sh
-dsh plugin --profile desktop remove @local/approval-risk
+dsh plugin --profile desktop remove dsh-plugin-approval-risk
 dsh plugin --profile desktop add github:jessicacui99/dsh-plugin-approval-risk
 ```
 
