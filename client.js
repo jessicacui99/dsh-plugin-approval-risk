@@ -63,7 +63,6 @@ window.__ModuleLoader__.load({
       'scope.write': '这是一次文件写入操作，改动落在工作区里的文件上。',
       'scope.generic': '这次操作会改动文件或系统状态，所以需要你确认。',
 
-      'hint': '拿不准就先点拒绝——拒绝不会中断对话，之后可以再问助手这条命令做什么、为什么需要这个权限。',
       'foot': '以上由本地规则判断，仅供参考。',
       'foot.model': '由 {model} 分析生成；模型判断不一定完整。',
       'foot.modelShort': '由模型分析生成；模型判断不一定完整。',
@@ -110,7 +109,6 @@ window.__ModuleLoader__.load({
       'scope.write': 'This is a file-write operation; changes land on files in the workspace.',
       'scope.generic': 'This operation changes files or system state, which is why you are asked to confirm.',
 
-      'hint': 'When unsure, reject first — rejecting does not end the conversation, and you can ask the assistant what the command does and why it needs this permission.',
       'foot': 'Produced by local rules as a quick reference only.',
       'foot.model': 'Written by {model}; a model judgment may be incomplete.',
       'foot.modelShort': 'Written by the model; a model judgment may be incomplete.',
@@ -594,7 +592,6 @@ window.__ModuleLoader__.load({
                   ),
                 ),
               h('div', { className: 'dshar-scope' }, t(model.scopeKey)),
-              h('div', { className: 'dshar-foot' }, t('hint')),
               h('div', { className: 'dshar-foot' }, footText),
             ),
           );
