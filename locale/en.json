@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Approval risk notes",
+    "description": "Adds an explanation under each permission prompt: what the call will actually do, which files it reads or writes, whether it uses the network, the worst realistic outcome, and whether it can be undone. The explanation is written by the model the current session is already using, with a local rule summary shown immediately as a fallback. Note: the pending tool call and its arguments (including the command text) are sent to the model provider you configured; long argument payloads are truncated.",
+    "detail": "docs/DETAIL.md"
+  }
+}

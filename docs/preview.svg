@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-label="An approval card with a command, a risk badge and risk bullet points">
+  <rect x="44" y="44" width="552" height="212" rx="16" fill="#FFFFFF" stroke="#DCE0E6" stroke-width="1.5"/>
+  <rect x="72" y="72" width="496" height="52" rx="10" fill="#2C323D"/>
+  <rect x="88" y="86" width="300" height="7" rx="3.5" fill="#8A93A5"/>
+  <rect x="88" y="103" width="196" height="7" rx="3.5" fill="#5F6779"/>
+  <line x1="72" y1="142" x2="568" y2="142" stroke="#D3D7DE" stroke-width="1"/>
+  <rect x="72" y="154" width="76" height="22" rx="11" fill="#E9A23B"/>
+  <rect x="160" y="161" width="184" height="8" rx="4" fill="#C3C8D2"/>
+  <circle cx="78" cy="196" r="4" fill="#C0553F"/>
+  <rect x="92" y="192" width="360" height="8" rx="4" fill="#D3D7DE"/>
+  <circle cx="78" cy="216" r="4" fill="#D9A13B"/>
+  <rect x="92" y="212" width="320" height="8" rx="4" fill="#D3D7DE"/>
+  <circle cx="78" cy="236" r="4" fill="#9AA2B1"/>
+  <rect x="92" y="232" width="264" height="8" rx="4" fill="#D3D7DE"/>
+</svg>
